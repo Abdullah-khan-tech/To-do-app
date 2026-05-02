@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuestLog — The To-Do RPG</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inconsolata:wght@400;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+<!-- Particle canvas for effects -->
+<canvas id="particle-canvas"></canvas>
+
+<!-- Level-up overlay -->
+<div id="levelup-overlay" class="hidden">
+  <div class="levelup-box">
+    <div class="levelup-stars">★ ★ ★</div>
+    <div class="levelup-title">LEVEL UP!</div>
+    <div class="levelup-sub" id="levelup-msg">You reached Level 2</div>
+    <div class="levelup-btn" id="levelup-dismiss">Continue Quest</div>
+  </div>
+</div>
+
+<!-- Badge toast -->
+<div id="badge-toast" class="badge-toast hidden">
+  <span id="badge-toast-icon">🏆</span>
+  <div>
+    <div class="badge-toast-title">Achievement Unlocked!</div>
+    <div class="badge-toast-name" id="badge-toast-name">—</div>
+  </div>
+</div>
+
+<!-- Main layout -->
+<div class="app-shell">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+    <div class="logo">
+      <span class="logo-icon">⚔</span>
+      <span class="logo-text">QuestLog</span>
+    </div>
+
+    <!-- Character card -->
+    <div class="char-card">
+      <div class="char-avatar" id="char-avatar">
+        <div class="avatar-sprite" id="avatar-sprite">🧙</div>
+        <div class="avatar-ring"></div>
+      </div>
+      <div class="char-info">
+        <div class="char-name" id="char-name-display">Hero</div>
+        <div class="char-level">LVL <span id="level-display">1</span></div>
+      </div>
+    </div>
+
+    <!-- XP bar -->
+    <div class="xp-section">
+      <div class="xp-label">
+        <span>EXP</span>
+        <span id="xp-text">0 / 100</span>
+      </div>
+      <div class="xp-bar-track">
+        <div class="xp-bar-fill" id="xp-bar-fill"></div>
+        <div class="xp-bar-shine"></div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-val" id="stat-total">0</div>
+        <div class="stat-lbl">Quests</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="stat-done">0</div>
+        <div class="stat-lbl">Done</div>
+      </div>
+      <div class="stat-box streak-box">
+        <div class="stat-val" id="stat-streak">0</div>
+        <div class="stat-lbl">🔥 Streak</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="stat-points">0</div>
+        <div class="stat-lbl">Points</div>
+      </div>
+    </div>
+
+    <!-- Badges -->
+    <div class="badges-section">
+      <div class="section-label">BADGES</div>
+      <div class="badges-grid" id="badges-grid"></div>
+    </div>
+
+    <!-- Theme toggle -->
+    <div class="theme-toggle-wrap">
+      <button class="theme-toggle" id="theme-toggle" title="Toggle theme">
+        <span id="theme-icon">☀</span>
+      </button>
+      <span class="theme-label">Toggle Theme</span>
+    </div>
+  </aside>
+
+  <!-- ── MAIN PANEL ── -->
+  <main class="main-panel">
+
+    <!-- Header -->
+    <header class="panel-header">
+      <div class="header-left">
+        <h1 class="panel-title">Active Quests</h1>
+        <div class="filter-tabs">
+          <button class="filter-tab active" data-filter="all">All</button>
+          <button class="filter-tab" data-filter="pending">Pending</button>
+          <button class="filter-tab" data-filter="completed">Completed</button>
+        </div>
+      </div>
+      <button class="add-quest-btn" id="open-modal-btn">
+        <span>+</span> New Quest
+      </button>
+    </header>
+
+    <!-- Task list -->
+    <div class="quest-list" id="quest-list">
+      <!-- Tasks rendered here -->
+    </div>
+
+    <div class="empty-state hidden" id="empty-state">
+      <div class="empty-icon">🗺</div>
+      <div class="empty-title">No quests found</div>
+      <div class="empty-sub">Add a new quest to begin your adventure</div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ── ADD / EDIT MODAL ── -->
+<div class="modal-overlay hidden" id="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-title">New Quest</span>
+      <button class="modal-close" id="modal-close">✕</button>
+    </div>
+    <div class="modal-body">
+      <label class="field-label">Quest Title *</label>
+      <input class="field-input" id="task-title-input" type="text" placeholder="Enter quest title…" maxlength="80" />
+
+      <label class="field-label">Description</label>
+      <textarea class="field-input field-textarea" id="task-desc-input" placeholder="Optional description…" maxlength="200"></textarea>
+
+      <label class="field-label">Difficulty</label>
+      <div class="difficulty-picker" id="difficulty-picker">
+        <button class="diff-btn active" data-diff="easy">
+          <span class="diff-icon">🟢</span> Easy <span class="diff-pts">+10 XP</span>
+        </button>
+        <button class="diff-btn" data-diff="medium">
+          <span class="diff-icon">🟡</span> Medium <span class="diff-pts">+25 XP</span>
+        </button>
+        <button class="diff-btn" data-diff="hard">
+          <span class="diff-icon">🔴</span> Hard <span class="diff-pts">+50 XP</span>
+        </button>
+      </div>
+
+      <label class="field-label">Timer (optional)</label>
+      <div class="timer-row">
+        <input class="field-input timer-input" id="task-timer-input" type="number" placeholder="Minutes" min="1" max="999" />
+        <span class="timer-hint">minute countdown</span>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" id="modal-cancel">Cancel</button>
+      <button class="btn-save" id="modal-save">Add Quest</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
